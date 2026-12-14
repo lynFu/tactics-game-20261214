@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Emberfall Tactics — Lanterns of the Ashen Vale</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#171021;font-family:Georgia,'Times New Roman',serif;color:#f3e6cf}
+#stage{position:fixed;inset:0}canvas{display:block}
+.panel{background:linear-gradient(160deg,rgba(43,28,52,.96),rgba(24,16,34,.97));border:1px solid #c9974f;box-shadow:0 0 0 3px rgba(0,0,0,.35),inset 0 0 28px rgba(255,150,60,.08),0 10px 30px rgba(0,0,0,.5);border-radius:10px}
+#topbar{position:absolute;left:14px;top:12px;right:330px;height:54px;display:flex;align-items:center;gap:16px;padding:0 18px;z-index:5}
+#topbar .brand{font-size:23px;letter-spacing:2px;color:#ffd98a;text-shadow:0 2px 8px #000;white-space:nowrap}
+#topbar .brand small{display:block;font-size:10px;letter-spacing:3px;color:#c9a86a}
+#phase{font-size:17px;color:#fff;background:linear-gradient(90deg,#7a3b1e,#b45f24);padding:7px 16px;border-radius:20px;border:1px solid #ffca7a;white-space:nowrap}
+#objective{font-size:13.5px;color:#e8d5ae;line-height:1.25}
+#sidebar{position:absolute;right:14px;top:12px;width:302px;bottom:14px;padding:14px 15px;z-index:5;display:flex;flex-direction:column;gap:10px}
+#sidebar h3{margin:0;font-size:12px;letter-spacing:3px;color:#c9974f;border-bottom:1px solid rgba(201,151,79,.4);padding-bottom:5px}
+#order{display:flex;gap:5px;flex-wrap:wrap}
+.chip{width:38px;text-align:center;padding:4px 0 3px;border-radius:7px;border:1px solid rgba(255,255,255,.25);font-size:15px;background:rgba(255,255,255,.06)}
+.chip small{display:block;font-size:8.5px;letter-spacing:.5px;color:#d8c49a}
+.chip.done{opacity:.32}.chip.enemy{border-color:#8e5aa8;background:rgba(110,60,150,.25)}
+#unitcard{min-height:168px}
+#unitcard .nm{font-size:21px;color:#ffd98a}#unitcard .cls{font-size:12px;letter-spacing:2px;color:#c9a86a;text-transform:uppercase}
+.hpbar{height:12px;background:#2a1a1a;border:1px solid #000;border-radius:6px;overflow:hidden;margin:7px 0 4px}
+.hpfill{height:100%;background:linear-gradient(90deg,#5fae4e,#9ed86a);transition:width .4s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;font-size:13.5px;margin-top:7px}
+.stats b{color:#ffd98a;float:right}
+#ability{font-size:13px;color:#ffc98f;margin-top:7px;line-height:1.35}
+#forecast{min-height:64px;font-size:14px;line-height:1.45;color:#ffe9bd}
+#log{flex:1;overflow:hidden;font-size:12.5px;line-height:1.5;color:#d9c8a4}
+#log div{border-bottom:1px dotted rgba(201,151,79,.25);padding:2px 0}
+button{font-family:inherit;cursor:pointer;border:1px solid #ffca7a;background:linear-gradient(180deg,#b45f24,#7a3b1e);color:#fff3d6;padding:11px 18px;border-radius:9px;font-size:16px;letter-spacing:1px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+button:hover{filter:brightness(1.18)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px}.row button{flex:1;padding:9px 6px;font-size:14px}
+#hint{position:absolute;left:14px;bottom:12px;z-index:5;padding:8px 16px;font-size:13px;color:#e8d5ae}
+.overlay{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,rgba(90,40,20,.25),rgba(10,6,18,.72) 75%)}
+.hidden{display:none!important}
+.card{width:640px;max-width:92vw;text-align:center;padding:34px 48px 30px}
+.card .kicker{letter-spacing:5px;font-size:12px;color:#ffb36b}
+.card h1{margin:6px 0 2px;font-size:64px;letter-spacing:4px;color:#ffd98a;text-shadow:0 0 34px rgba(255,140,40,.55),0 4px 0 #5a2c10}
+.card h2{margin:0 0 14px;font-size:17px;font-weight:normal;letter-spacing:4px;color:#e8cfa0}
+.card p{font-size:15.5px;line-height:1.6;color:#f0dfbc;margin:10px 0}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:7px 22px;text-align:left;font-size:14px;margin:16px 4px;color:#e8d5ae}
+.how b{color:#ffb36b}
+.diff{display:flex;gap:10px;justify-content:center;margin:16px 0 6px}
+.diff button.sel{outline:2px solid #ffe2a0;filter:brightness(1.25)}
+.stars{font-size:44px;color:#ffd24d;letter-spacing:10px;text-shadow:0 0 22px rgba(255,190,60,.7)}
+.vstats{display:flex;gap:14px;justify-content:center;margin:16px 0}
+.vstats div{background:rgba(255,255,255,.06);border:1px solid rgba(201,151,79,.5);border-radius:9px;padding:10px 20px}
+.vstats b{display:block;font-size:26px;color:#ffd98a}.vstats span{font-size:11px;letter-spacing:2px;color:#c9a86a}
+#mute{position:absolute;left:14px;top:76px;z-index:6;padding:6px 12px;font-size:13px}
+</style></head><body>
+<div id="stage"></div>
+<div id="topbar" class="panel"><div class="brand">EMBERFALL<small>TACTICS · ASHEN VALE</small></div><div id="phase">Turn 1 · Your Phase</div><div id="objective">🏮 Defeat the ash wraiths — or hold the Ember Shrine. Forests &amp; ruins grant cover; high ground extends range.</div></div>
+<button id="mute">♪ Sound on</button>
+<aside id="sidebar" class="panel">
+<h3>TURN ORDER</h3><div id="order"></div>
+<h3>UNIT</h3><div id="unitcard"></div>
+<h3>COMBAT FORECAST</h3><div id="forecast">Select a lantern-bearer, then hover a foe.</div>
+<h3>BATTLE LOG</h3><div id="log"></div>
+<div class="row"><button id="abilityBtn">✦ Ability</button><button id="waitBtn">Wait</button></div>
+<button id="endBtn">End Turn ⏭ &nbsp;(E)</button>
+</aside>
+<div id="hint" class="panel">Click unit → blue tiles move · red foe attacks · <b>Tab</b> next unit · <b>Esc</b> cancel · <b>E</b> end turn</div>
+
+<div id="title" class="overlay"><div class="card panel">
+<div class="kicker">✦ A LANTERN-LIT TACTICS TALE ✦</div><h1>EMBERFALL</h1><h2>TACTICS OF THE ASHEN VALE</h2>
+<p>Dusk has swallowed the vale and the ash wraiths are coming for the last Ember Shrine. Lead four lantern-bearers — knight, archer, ember mage and cleric — across river, forest and ruin. Every tile matters.</p>
+<div class="how"><div><b>Move</b> — click a unit, blue tiles show its reach</div><div><b>Attack</b> — red-highlighted foes, forecast first</div><div><b>Terrain</b> — forest/ruins +DEF, hill +range</div><div><b>Abilities</b> — fireball AoE, heal, shield, volley</div></div>
+<div class="diff"><button data-diff="0">🌱 Story</button><button data-diff="1" class="sel">🔥 Ember</button><button data-diff="2">☠ Ashen</button></div>
+<button id="startBtn" style="font-size:20px;padding:13px 44px">⚔ &nbsp;Begin the Battle</button>
+</div></div>
+
+<div id="end" class="overlay hidden"><div class="card panel">
+<div class="kicker" id="endKick">THE VALE REMEMBERS</div><h1 id="endTitle" style="font-size:52px">VICTORY</h1>
+<div class="stars" id="endStars">★★★</div><p id="endText"></p>
+<div class="vstats"><div><b id="vTurns">1</b><span>TURNS</span></div><div><b id="vLost">0</b><span>FALLEN</span></div><div><b id="vKills">0</b><span>WRAITHS FELLED</span></div></div>
+<button id="againBtn" style="font-size:18px;padding:12px 38px">↻ &nbsp;Play Again</button>
+</div></div>
+<script src="./vendor/pixi.min.js"></script>
+<script src="./src/main.js"></script>
+</body></html>
